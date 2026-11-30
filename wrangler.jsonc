@@ -1,0 +1,47 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "lubusiness",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-10-01",
+	// Pride Market lives on its own subdomain; deoluwa.com itself is kept for the portfolio.
+	// Cloudflare creates the DNS record and HTTPS certificate for a custom domain automatically.
+	"routes": [{ "pattern": "pridemarket.deoluwa.com", "custom_domain": true }],
+	// Keep the original lubusiness.adeoluafolabi7.workers.dev link working too.
+	"workers_dev": true,
+	"assets": {
+		"not_found_handling": "single-page-application",
+		// API routes are always handled by the Worker, never by static assets.
+		"run_worker_first": ["/api/*"]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "lubusiness-db",
+			// The live database (created with `npx wrangler d1 create lubusiness-db`).
+			// Local development uses a separate copy under .wrangler/, never this one.
+			"database_id": "0b7862c7-7d03-41a2-b8a7-9ec283e27e08",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			// Listing photos. Local dev stores them under .wrangler/state automatically.
+			// Before deploying, run `npx wrangler r2 bucket create lubusiness-images`.
+			// The bucket stays private: photos are only served through the Worker, which checks visibility.
+			"binding": "IMAGES",
+			"bucket_name": "lubusiness-images"
+		}
+	],
+	"vars": {
+		// Comma-separated institutional domains allowed to create seller accounts.
+		// TODO: confirm the official student email domain(s) with the university.
+		"ALLOWED_EMAIL_DOMAINS": "lincoln.edu",
+		// "resend" in production (needs RESEND_API_KEY secret). Local dev overrides this in .dev.vars.
+		"EMAIL_MODE": "resend",
+		// Sender domain pridemarket.deoluwa.com is verified in Resend, so emails reach every student.
+		"EMAIL_FROM": "Pride Market <no-reply@pridemarket.deoluwa.com>"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

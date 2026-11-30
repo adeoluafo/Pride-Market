@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Pride Market tab icon: varsity "P" in Lincoln orange with a white outline and navy shadow. -->
+  <rect width="64" height="64" rx="14" fill="#0e2147"/>
+  <text x="34" y="47" text-anchor="middle" font-family="Rockwell, 'Roboto Slab', Georgia, serif" font-size="42" font-weight="900" fill="#1b3366">P</text>
+  <text x="31" y="44" text-anchor="middle" font-family="Rockwell, 'Roboto Slab', Georgia, serif" font-size="42" font-weight="900" fill="#f47b20" stroke="#ffffff" stroke-width="2.5" paint-order="stroke">P</text>
+  <rect x="14" y="52" width="36" height="3" rx="1.5" fill="#f47b20"/>
+</svg>

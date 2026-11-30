@@ -1,0 +1,13 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+
+# Show verification codes on screen / in the terminal instead of emailing them.
+EMAIL_MODE=console
+
+# Allow the demo domain locally in addition to the real one.
+ALLOWED_EMAIL_DOMAINS=lincoln.edu,example.edu
+
+# Only needed if you set EMAIL_MODE=resend locally.
+# RESEND_API_KEY=re_xxx
+
+# Push notifications: generate a P-256 JWK (see README) and paste it here as one line.
+VAPID_PRIVATE_JWK=
