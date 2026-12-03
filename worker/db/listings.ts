@@ -1,7 +1,7 @@
 import { resolveContactTarget } from '../../shared/contact.ts'
 import { avatarUrl, imageUrl } from '../../shared/images.ts'
 import { siteName, type PublicLink } from '../../shared/links.ts'
-import { escapeLike, type ListingQuery } from '../../shared/query.ts'
+import { escapeLike, expandTerm, searchTerms, type ListingQuery } from '../../shared/query.ts'
 import { RATING_COLUMNS, toRating, type RatingSummary } from '../../shared/reviews.ts'
 import type {
   AvailabilityStatus,
@@ -112,9 +112,16 @@ export async function searchListings(db: D1Database, q: ListingQuery): Promise<P
   const binds: unknown[] = []
 
   if (q.query) {
-    const like = `%${escapeLike(q.query)}%`
-    where.push(`(l.title LIKE ? ESCAPE '\\' OR l.description LIKE ? ESCAPE '\\' OR b.name LIKE ? ESCAPE '\\')`)
-    binds.push(like, like, like)
+    // One block of text per listing: title + description + business name + category name.
+    // Including the category is what makes "fashion" find a hoodie listed under Fashion.
+    const text = `(l.title || ' ' || l.description || ' ' || b.name || ' ' || c.name)`
+    // Every word the user typed must match, but each word can match through any of its
+    // spellings or synonyms: "clothes" is satisfied by "clothes" OR "fashion" OR "hoodie"…
+    for (const term of searchTerms(q.query)) {
+      const options = expandTerm(term)
+      where.push(`(${options.map(() => `${text} LIKE ? ESCAPE '\\'`).join(' OR ')})`)
+      binds.push(...options.map((o) => `%${escapeLike(o)}%`))
+    }
   }
   if (q.category) {
     where.push('c.slug = ?')

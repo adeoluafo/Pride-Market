@@ -17,6 +17,24 @@ const navCta =
   'ml-2 bg-orange text-center font-bold text-navy hover:bg-orange-light hover:text-navy ' +
   'aria-[current=page]:bg-orange aria-[current=page]:text-navy'
 
+/**
+ * Round profile photo in the top bar that opens the account page.
+ * Same 40px size as the bell and theme buttons so the three line up.
+ */
+function ProfileButton({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
+  const label = `Your account: ${name}`
+  return (
+    <Link
+      to="/account"
+      aria-label={label}
+      title={label}
+      className="grid size-10 place-items-center rounded-full no-underline ring-2 ring-navy-line hover:ring-orange aria-[current=page]:ring-orange"
+    >
+      <Avatar name={name} src={avatarUrl} size="sm" />
+    </Link>
+  )
+}
+
 /** Sign-in style pages: a focused view without the tab bar or footer links. */
 const FOCUSED_PATHS = ['/signin', '/signup', '/verify', '/forgot', '/reset']
 
@@ -68,11 +86,6 @@ export function Layout({ children }: { children: ReactNode }) {
                       Dashboard
                     </Link>
                   )}
-                  <Link to="/account" className={cn(navLink, 'flex items-center gap-2')}>
-                    <Avatar name={user.fullName} src={user.avatarUrl} size="xs" />
-                    <span className="sr-only">Your account: </span>
-                    {user.fullName.split(' ')[0] || 'Account'}
-                  </Link>
                 </>
               ) : (
                 <>
@@ -85,8 +98,10 @@ export function Layout({ children }: { children: ReactNode }) {
                 </>
               )}
             </nav>
-            {user && <NotificationBell />}
             <ThemeToggle />
+            {user && <NotificationBell />}
+            {/* Profile sits right next to the bell on every screen size (phones included). */}
+            {user && <ProfileButton name={user.fullName} avatarUrl={user.avatarUrl} />}
           </div>
         </div>
       </header>

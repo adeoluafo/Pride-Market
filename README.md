@@ -5,6 +5,9 @@ their university email to browse products, services, digital offerings and event
 through the contact method each seller chose. Selling is opt-in: only students who ask to sell (at sign-up
 or later) go to the admin approval queue. Payments and fulfillment happen off-platform.
 
+**New to the code?** Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the pieces fit, one feature
+traced end to end, and practice exercises.
+
 > Independent student project. Not an official Lincoln University service. No affiliation or
 > endorsement is implied.
 

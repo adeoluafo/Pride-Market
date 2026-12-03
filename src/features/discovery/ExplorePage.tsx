@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import {
   AVAILABILITY_LABELS,
   AVAILABILITY_STATUSES,
@@ -28,6 +28,8 @@ const PRICE_MODE_OPTIONS = [
 
 const FILTER_KEYS = ['query', 'category', 'type', 'priceMode', 'maxPrice', 'availability'] as const
 const PAGE_SIZE = '12'
+/** How long to wait after the last keystroke before searching. */
+const SEARCH_DELAY_MS = 300
 
 export function ExplorePage() {
   const params = useSearchParams()
@@ -36,12 +38,28 @@ export function ExplorePage() {
   const urlQuery = params.get('query') ?? ''
   const [queryInput, setQueryInput] = useState(urlQuery)
 
-  // Keep the text box in sync when the URL changes (back/forward, category chips).
+  // Keep the text box in sync when the URL changes (back/forward, "Clear all").
+  // Skip it when the box already says the same thing apart from spaces: that change came from
+  // typing, and overwriting would delete the space the user just typed before their next word.
   const [syncedQuery, setSyncedQuery] = useState(urlQuery)
   if (syncedQuery !== urlQuery) {
     setSyncedQuery(urlQuery)
-    setQueryInput(urlQuery)
+    if (queryInput.trim() !== urlQuery) setQueryInput(urlQuery)
   }
+
+  // Search as you type: once the user pauses for a moment, put the text in the URL, which
+  // fetches new results. Each keystroke restarts the timer, so "clothes" makes one request, not seven.
+  useEffect(() => {
+    const q = queryInput.trim()
+    if (q === urlQuery) return
+    const timer = window.setTimeout(() => {
+      const next = new URLSearchParams(params)
+      if (q) next.set('query', q)
+      else next.delete('query')
+      navigate(`/explore${next.size ? `?${next}` : ''}`, { replace: true })
+    }, SEARCH_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [queryInput, urlQuery, params, navigate])
 
   const apiParams = new URLSearchParams()
   for (const key of FILTER_KEYS) {
@@ -61,6 +79,12 @@ export function ExplorePage() {
   const pages = extra?.key === key ? extra : null
   const items = first.status === 'success' ? [...first.data.items, ...(pages?.items ?? [])] : []
   const nextCursor = pages ? pages.cursor : first.status === 'success' ? first.data.nextCursor : null
+
+  // The last results shown, kept on screen (faded) while the next search loads, so the grid
+  // doesn't flash to a spinner on every pause in typing.
+  const [lastItems, setLastItems] = useState<ListingSummary[]>([])
+  if (first.status === 'success' && lastItems !== first.data.items) setLastItems(first.data.items)
+  const refreshing = first.status === 'loading' && lastItems.length > 0
 
   const loadMore = async () => {
     if (!nextCursor) return
@@ -190,7 +214,17 @@ export function ExplorePage() {
           <h2 id="results-heading" className="sr-only">
             Results
           </h2>
-          {first.status === 'loading' && <Loading label="Finding listings…" />}
+          {first.status === 'loading' && !refreshing && <Loading label="Finding listings…" />}
+          {refreshing && (
+            <>
+              <p className="mb-3 text-muted-foreground" role="status">
+                Searching…
+              </p>
+              <div className="opacity-60 transition-opacity">
+                <ListingGrid listings={lastItems} />
+              </div>
+            </>
+          )}
           {first.status === 'error' && <ErrorState error={first.error} onRetry={first.retry} />}
           {first.status === 'success' &&
             (items.length === 0 ? (

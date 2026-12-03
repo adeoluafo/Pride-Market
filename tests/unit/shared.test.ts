@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resolveContactTarget } from '../../shared/contact.ts'
 import { formatPrice } from '../../shared/price.ts'
-import { escapeLike, parseListingQuery } from '../../shared/query.ts'
+import { escapeLike, expandTerm, parseListingQuery, searchTerms } from '../../shared/query.ts'
 import { parseReportInput } from '../../shared/report.ts'
 import type { Price } from '../../shared/types.ts'
 
@@ -110,6 +110,40 @@ describe('parseListingQuery', () => {
 describe('escapeLike', () => {
   it('escapes LIKE wildcards', () => {
     expect(escapeLike('100%_off\\')).toBe('100\\%\\_off\\\\')
+  })
+})
+
+describe('searchTerms', () => {
+  it('splits on any whitespace, lowercases and drops blanks', () => {
+    expect(searchTerms('  Fashion   Hoodie ')).toEqual(['fashion', 'hoodie'])
+  })
+  it('removes repeated words', () => {
+    expect(searchTerms('tee TEE tee')).toEqual(['tee'])
+  })
+  it('caps the number of words', () => {
+    expect(searchTerms('a b c d e f g h')).toHaveLength(6)
+  })
+})
+
+describe('expandTerm', () => {
+  it('adds synonyms for everyday words', () => {
+    expect(expandTerm('clothes')).toContain('fashion')
+    expect(expandTerm('hair')).toContain('braid')
+  })
+  it('adds the singular form and looks synonyms up by it', () => {
+    expect(expandTerm('hoodies')).toEqual(['hoodies', 'hoodie'])
+    expect(expandTerm('photos')).toContain('portrait')
+  })
+  it('expands half-typed words once they are 3+ letters', () => {
+    expect(expandTerm('clot')).toContain('fashion')
+    expect(expandTerm('hai')).toContain('braid')
+    expect(expandTerm('cl')).toEqual(['cl'])
+  })
+  it('leaves double-s words alone', () => {
+    expect(expandTerm('dress')).toEqual(['dress'])
+  })
+  it('stays within the per-word cap', () => {
+    for (const w of ['clothes', 'clothing', 'hair', 'dessert']) expect(expandTerm(w).length).toBeLessThanOrEqual(8)
   })
 })
 
