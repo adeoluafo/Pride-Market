@@ -5,3 +5,6 @@ import { twMerge } from 'tailwind-merge'
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
+/** Search as you type: how long to wait after the last keystroke before searching (home + Explore). */
+export const SEARCH_DELAY_MS = 300

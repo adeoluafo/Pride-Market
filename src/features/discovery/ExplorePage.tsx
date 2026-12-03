@@ -14,7 +14,7 @@ import { linkButton } from '../../components/ui/variants'
 import { api } from '../../lib/api'
 import { useRouter, useSearchParams } from '../../lib/router'
 import { useAsync } from '../../lib/useAsync'
-import { cn } from '../../lib/utils'
+import { cn, SEARCH_DELAY_MS } from '../../lib/utils'
 import { SearchBar } from './SearchBar'
 
 const PRICE_MODE_OPTIONS = [
@@ -28,8 +28,6 @@ const PRICE_MODE_OPTIONS = [
 
 const FILTER_KEYS = ['query', 'category', 'type', 'priceMode', 'maxPrice', 'availability'] as const
 const PAGE_SIZE = '12'
-/** How long to wait after the last keystroke before searching. */
-const SEARCH_DELAY_MS = 300
 
 export function ExplorePage() {
   const params = useSearchParams()

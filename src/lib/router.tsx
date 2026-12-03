@@ -19,9 +19,19 @@ interface Location {
   search: string
 }
 
+interface NavigateOptions {
+  /** Replace the current history entry instead of adding one (Back skips it). */
+  replace?: boolean
+  /**
+   * After a page change, put the cursor in the element with this id instead of the main region.
+   * Used when search-as-you-type on the homepage hands over to the Explore page's search box.
+   */
+  focus?: string
+}
+
 interface RouterValue {
   location: Location
-  navigate: (to: string, opts?: { replace?: boolean }) => void
+  navigate: (to: string, opts?: NavigateOptions) => void
 }
 
 const RouterContext = createContext<RouterValue | null>(null)
@@ -39,7 +49,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
-  const navigate = useCallback((to: string, opts?: { replace?: boolean }) => {
+  const navigate = useCallback((to: string, opts?: NavigateOptions) => {
     const target = new URL(to, window.location.href)
     const samePath = target.pathname === window.location.pathname
     if (opts?.replace) window.history.replaceState(null, '', target)
@@ -47,8 +57,23 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     setLocation(readLocation())
     if (!samePath) {
       window.scrollTo(0, 0)
-      // Move focus to the main region so screen readers announce the new page.
-      requestAnimationFrame(() => document.getElementById('main')?.focus())
+      // Move focus once the new page is on screen: to the requested field, or else to the main
+      // region so screen readers announce the new page. When navigate() runs from a timer, React
+      // can take a frame or two to draw the new page, so keep looking for the field for a few frames.
+      let framesLeft = 10
+      const moveFocus = () => {
+        const field = opts?.focus ? document.getElementById(opts.focus) : null
+        if (field instanceof HTMLInputElement) {
+          field.focus()
+          // Cursor at the end of the text, so the user carries on typing where they left off.
+          field.setSelectionRange(field.value.length, field.value.length)
+        } else if (opts?.focus && --framesLeft > 0) {
+          requestAnimationFrame(moveFocus)
+        } else {
+          document.getElementById('main')?.focus()
+        }
+      }
+      requestAnimationFrame(moveFocus)
     }
   }, [])
 

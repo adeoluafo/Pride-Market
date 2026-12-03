@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { ListingGrid } from '../../components/ListingCard'
 import { EmptyState, ErrorState, Loading } from '../../components/Status'
 import { Steps } from '../../components/Steps'
@@ -8,6 +8,7 @@ import { buttonVariants } from '../../components/ui/variants'
 import { api } from '../../lib/api'
 import { Link, useRouter } from '../../lib/router'
 import { useAsync } from '../../lib/useAsync'
+import { SEARCH_DELAY_MS } from '../../lib/utils'
 import { SearchBar } from './SearchBar'
 
 export function HomePage() {
@@ -16,6 +17,17 @@ export function HomePage() {
   const categories = useAsync(api.categories, 'categories')
   const featured = useAsync(() => api.listings(new URLSearchParams({ limit: '6' })), 'featured')
   const events = useAsync(() => api.listings(new URLSearchParams({ type: 'event', limit: '3' })), 'events')
+
+  // Search as you type: once the user pauses, open Explore with what they've typed so far and
+  // put the cursor in Explore's search box, so they can keep typing there without clicking.
+  useEffect(() => {
+    const q = query.trim()
+    if (!q) return
+    const timer = window.setTimeout(() => {
+      navigate(`/explore?${new URLSearchParams({ query: q })}`, { focus: 'explore-search' })
+    }, SEARCH_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [query, navigate])
 
   const onSearch = (e: SubmitEvent) => {
     e.preventDefault()
