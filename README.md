@@ -30,7 +30,7 @@ Pride Market connects buyers and sellers. It doesn't process payments or host ch
 ## How to use it
 
 ### As a shopper
-1. **Sign up** with your Lincoln email and enter the 6-digit code that's emailed to you.
+1. **Sign up** with your Lincoln email and enter the 6-digit code that's emailed to you. It is most likely in your Junk folder
 2. **Browse** from the home page or Explore. Search, or filter by category, price or availability.
 3. **Open a listing** to see its photos (tap any photo to view it full screen), price and details.
 4. **Tap Contact** to reach the seller through the method they chose.
