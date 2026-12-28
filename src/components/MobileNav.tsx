@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../lib/auth'
 import { useInstall } from '../lib/install'
 import { Link, useRouter } from '../lib/router'
+import { useTour } from '../lib/tour'
 import { cn } from '../lib/utils'
 import { ChevronIcon, CloseIcon, GridIcon, HomeIcon, MoreIcon, SearchIcon, ShareIcon, StoreIcon, TagIcon } from './icons'
 import { ThemeSelect } from './ThemeControls'
@@ -30,8 +31,9 @@ export function MobileTabBar() {
     sell: path === '/sell' || path.startsWith('/dashboard'),
     more: ['/account', '/about', '/guidelines', '/admin'].includes(path),
   }
-  const item = (to: string, active: boolean, icon: ReactNode, label: string) => (
-    <Link to={to} className={cn(tab, active && activeTab)} aria-current={active ? 'page' : undefined}>
+  // tourId: the guided tour finds the tab by this name (see Tour.tsx).
+  const item = (to: string, active: boolean, icon: ReactNode, label: string, tourId?: string) => (
+    <Link to={to} className={cn(tab, active && activeTab)} aria-current={active ? 'page' : undefined} data-tour={tourId}>
       {icon}
       {label}
     </Link>
@@ -44,13 +46,14 @@ export function MobileTabBar() {
         className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         {item('/', is.home, <HomeIcon />, 'Home')}
-        {item('/explore', is.explore, <SearchIcon />, 'Explore')}
-        {item('/sellers', is.sellers, <StoreIcon />, 'Sellers')}
+        {item('/explore', is.explore, <SearchIcon />, 'Explore', 'explore')}
+        {item('/sellers', is.sellers, <StoreIcon />, 'Sellers', 'sellers')}
         {seller
-          ? item('/dashboard', is.sell, <GridIcon />, 'Dashboard')
-          : item('/sell', is.sell, <TagIcon />, 'Sell')}
+          ? item('/dashboard', is.sell, <GridIcon />, 'Dashboard', 'sell')
+          : item('/sell', is.sell, <TagIcon />, 'Sell', 'sell')}
         <button
           type="button"
+          data-tour="more"
           className={cn(tab, (is.more || moreOpen) && activeTab)}
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
@@ -73,6 +76,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, signOut } = useAuth()
   const { navigate } = useRouter()
   const install = useInstall()
+  const tour = useTour()
   const [showIosHelp, setShowIosHelp] = useState(false)
 
   useEffect(() => {
@@ -139,6 +143,21 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           )}
           {linkRow('/about', 'About Pride Market')}
           {linkRow('/guidelines', 'Guidelines & safety')}
+          {user && (
+            <li>
+              <button
+                type="button"
+                className={row}
+                onClick={() => {
+                  close()
+                  tour.start()
+                }}
+              >
+                <span>Take the tour</span>
+                <ChevronIcon />
+              </button>
+            </li>
+          )}
 
           {!install.standalone && (install.canPrompt || install.ios) && (
             <li>

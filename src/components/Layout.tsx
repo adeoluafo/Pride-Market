@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { useAuth } from '../lib/auth'
 import { Link, useRouter } from '../lib/router'
-import { cn } from '../lib/utils'
+import { useTour } from '../lib/tour'
+import { cn, FOCUSED_PATHS } from '../lib/utils'
 import { Avatar } from './Avatar'
 import { InstallBanner } from './InstallBanner'
 import { MobileTabBar } from './MobileNav'
 import { NotificationBanner, NotificationBell } from './Notifications'
 import { ThemeSelect, ThemeToggle } from './ThemeControls'
+import { Tour } from './Tour'
 import { Wordmark } from './Wordmark'
 
 const navLink =
@@ -35,13 +37,11 @@ function ProfileButton({ name, avatarUrl }: { name: string; avatarUrl: string | 
   )
 }
 
-/** Sign-in style pages: a focused view without the tab bar or footer links. */
-const FOCUSED_PATHS = ['/signin', '/signup', '/verify', '/forgot', '/reset']
-
 export function Layout({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const { location } = useRouter()
   const focused = FOCUSED_PATHS.includes(location.pathname)
+  const tour = useTour()
 
   return (
     <>
@@ -63,10 +63,10 @@ export function Layout({ children }: { children: ReactNode }) {
               {/* Browsing needs an account, so these only show once signed in. */}
               {user && (
                 <>
-                  <Link to="/explore" className={navLink}>
+                  <Link to="/explore" className={navLink} data-tour="explore">
                     Explore
                   </Link>
-                  <Link to="/sellers" className={navLink}>
+                  <Link to="/sellers" className={navLink} data-tour="sellers">
                     Sellers
                   </Link>
                 </>
@@ -82,7 +82,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     </Link>
                   )}
                   {user.studentStatus === 'approved' && (
-                    <Link to="/dashboard" className={navLink}>
+                    <Link to="/dashboard" className={navLink} data-tour="sell">
                       Dashboard
                     </Link>
                   )}
@@ -99,9 +99,17 @@ export function Layout({ children }: { children: ReactNode }) {
               )}
             </nav>
             <ThemeToggle />
-            {user && <NotificationBell />}
+            {user && (
+              <span data-tour="bell" className="flex">
+                <NotificationBell />
+              </span>
+            )}
             {/* Profile sits right next to the bell on every screen size (phones included). */}
-            {user && <ProfileButton name={user.fullName} avatarUrl={user.avatarUrl} />}
+            {user && (
+              <span data-tour="profile" className="flex">
+                <ProfileButton name={user.fullName} avatarUrl={user.avatarUrl} />
+              </span>
+            )}
           </div>
         </div>
       </header>
@@ -129,6 +137,15 @@ export function Layout({ children }: { children: ReactNode }) {
                 <Link to="/sell">Sell</Link>
                 <Link to="/about">About</Link>
                 <Link to="/guidelines">Guidelines &amp; safety</Link>
+                {user && (
+                  <button
+                    type="button"
+                    onClick={tour.start}
+                    className="cursor-pointer border-0 bg-transparent p-0 text-primary underline hover:no-underline"
+                  >
+                    Take the tour
+                  </button>
+                )}
               </nav>
               <ThemeSelect />
             </div>
@@ -136,14 +153,16 @@ export function Layout({ children }: { children: ReactNode }) {
         </footer>
       )}
 
-      {user && <NotificationBanner />}
+      {/* Banners wait while the tour is showing, so they never cover what it points at. */}
+      {user && !tour.open && <NotificationBanner />}
 
       {!focused && (
         <>
           <MobileTabBar />
-          <InstallBanner />
+          {!tour.open && <InstallBanner />}
         </>
       )}
+      <Tour />
     </>
   )
 }

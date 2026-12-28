@@ -29,7 +29,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true 
 const ctx = await browser.createBrowserContext()
 await ctx.overridePermissions(BASE, ['notifications'])
 const prep = async (p) => { await p.evaluateOnNewDocument(() => {
-  try { sessionStorage.setItem('lub-splash', '1'); sessionStorage.setItem('pm-notif-open-banner', '1') } catch {}
+  try { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-tour-auto', 'off'); sessionStorage.setItem('pm-notif-open-banner', '1') } catch {}
   // Stand-in for the real push service (headless Chrome refuses real subscriptions).
   let fake = null
   const make = () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/e2e-fake-device', toJSON() { return { endpoint: this.endpoint, keys: { p256dh: 'BFakeKey', auth: 'FakeAuth' } } }, async unsubscribe() { fake = null; localStorage.removeItem('fake-sub'); return true } })
@@ -46,7 +46,7 @@ await page.goto(`${BASE}/notifications`, { waitUntil: 'networkidle0' })
 await page.evaluate(() => navigator.serviceWorker.ready)
 let t = await page.$eval('main', (e) => e.innerText)
 check(t.includes('Get notifications on this phone') && t.includes('Turn on notifications'), 'card offers "Turn on notifications"')
-await page.screenshot({ path: 'shots4/p1-card-off.png' })
+await page.screenshot({ path: 'p1-card-off.png' })
 for (const h of await page.$$('main button')) if ((await h.evaluate((e) => e.textContent)).includes('Turn on')) { await h.click(); break }
 await wait(2500)
 t = await page.$eval('main', (e) => e.innerText)
@@ -111,7 +111,7 @@ check(subs() === 0, 'signing out removes this device')
 
 // ---- iPhone in Safari (not on the Home Screen): shows how to add it ----
 const ios = await ctx.newPage()
-await ios.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); sessionStorage.setItem('pm-notif-open-banner', '1') } catch {}; delete window.PushManager })
+await ios.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-tour-auto', 'off'); sessionStorage.setItem('pm-notif-open-banner', '1') } catch {}; delete window.PushManager })
 await ios.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1')
 await ios.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 })
 await ios.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }])
@@ -119,7 +119,7 @@ await ios.setCookie({ name: b.split('=')[0], value: b.split('=').slice(1).join('
 await ios.goto(`${BASE}/notifications`, { waitUntil: 'networkidle0' }); await wait(500)
 t = await ios.$eval('main', (e) => e.innerText)
 check(t.includes('Add to Home Screen'), 'iPhone Safari: explains adding Pride Market to the Home Screen first')
-await ios.screenshot({ path: 'shots4/p2-iphone-install.png' })
+await ios.screenshot({ path: 'p2-iphone-install.png' })
 
 await browser.close()
 console.log(problems.length ? `FAILURES: ${problems.join(' | ')}` : 'ALL CHECKS PASSED')

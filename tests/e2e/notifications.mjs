@@ -26,7 +26,7 @@ check((await get('/me/notifications')).status === 401, 'signed out: notification
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
 async function phone(cookie) {
   const page = await (await browser.createBrowserContext()).newPage()
-  await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-install-dismissed', String(Date.now())) } catch {} })
+  await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-tour-auto', 'off'); localStorage.setItem('pm-install-dismissed', String(Date.now())) } catch {} })
   await page.emulate(KnownDevices['iPhone 13 Pro']); await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }])
   page.on('pageerror', (e) => { console.log('  pageerror', e.message); problems.push('pageerror') })
   await page.setCookie({ name: cookie.split('=')[0], value: cookie.split('=').slice(1).join('='), url: BASE })
@@ -84,7 +84,7 @@ check(new URL(bp.url()).pathname === `/b/${slug}`, `tapping the banner opens the
 
 // ---- Desktop header ----
 const dp = await (await browser.createBrowserContext()).newPage()
-await dp.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1') } catch {} })
+await dp.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-tour-auto', 'off') } catch {} })
 await dp.setViewport({ width: 1440, height: 900 }); await dp.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }])
 await post(`/businesses/${slug}/reviews`, { rating: 4, body: 'Changed my mind a little, still great.' }, b)
 await dp.setCookie({ name: s.split('=')[0], value: s.split('=').slice(1).join('='), url: BASE })

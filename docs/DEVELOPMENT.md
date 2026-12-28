@@ -157,6 +157,18 @@ Not built yet: report moderation queue.
   so no private text goes through Apple's or Google's push servers. Signing out turns notifications off on that device.
   A notice that keeps growing (contact taps) buzzes the phone at most once every 5 minutes.
 
+### Guided tour
+
+- A spotlight tour of the main buttons (Explore, Sellers, Sell or Dashboard, the bell, your account, and More on phones).
+  It starts once per person on each device, after the launch screen, the first time they're signed in. People can
+  replay it from **More → Take the tour** (phones) or **Take the tour** in the footer (computers).
+- To change the tips, edit `buildSteps()` in `src/components/Tour.tsx`. Each tip points at an element with a matching
+  `data-tour="…"` attribute (in `Layout.tsx` and `MobileNav.tsx`). A tip is skipped when its button isn't on screen,
+  which is how phones and computers get different tours.
+- Whether someone has seen it is stored in the browser (`localStorage` key `pm-tour-done:<email>`), so it's per device.
+  The browser tests set `pm-tour-auto=off` to keep it from starting. Notification and install banners wait while it's
+  open. Tests: `npm run test:e2e -- tour`.
+
 ### Profile pictures
 
 - Added on the Account page (tap the photo). The browser crops the middle square, shrinks it to 512px and re-encodes

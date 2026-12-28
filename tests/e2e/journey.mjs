@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process'
 import puppeteer from 'puppeteer-core'
 // Tests skip the once-per-visit splash screen (it has its own test in splash.mjs).
 import { CHROME, ROOT, fixture } from './config.mjs'
-const skipSplash = async (p) => { await p.evaluateOnNewDocument(() => sessionStorage.setItem("lub-splash", "1")); return p }
+const skipSplash = async (p) => { await p.evaluateOnNewDocument(() => { sessionStorage.setItem("lub-splash", "1"); localStorage.setItem("pm-tour-auto", "off") }); return p }
 
 const BASE = 'http://localhost:5199'
 const SHOTS = (process.argv[2] || '.')

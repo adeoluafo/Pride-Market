@@ -46,7 +46,7 @@ check((await post(`/businesses/${slug}/reviews`, { rating: 6 }, bCookie)).status
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
 async function phone(cookie) {
   const page = await (await browser.createBrowserContext()).newPage()
-  await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-install-dismissed', String(Date.now())) } catch {} })
+  await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-tour-auto', 'off'); localStorage.setItem('pm-install-dismissed', String(Date.now())) } catch {} })
   await page.emulate(KnownDevices['iPhone 13 Pro'])
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }])
   page.on('pageerror', (e) => { if (!/SecurityError/.test(e.message)) { console.log('  pageerror', e.message); problems.push('pageerror') } })

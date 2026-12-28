@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
 import { CHROME, ROOT, fixture } from './config.mjs'
-const skipSplash = async (p) => { await p.evaluateOnNewDocument(() => sessionStorage.setItem('lub-splash', '1')); return p }
+const skipSplash = async (p) => { await p.evaluateOnNewDocument(() => { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-tour-auto', 'off') }); return p }
 
 const BASE = 'http://localhost:5199'
 const SHOTS = (process.argv[2] || '.')

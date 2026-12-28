@@ -30,7 +30,7 @@ check((await fetch(`${BASE}/api/v1/me/avatar`, { method: 'POST', headers: { orig
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
 async function phone(cookie, device = 'iPhone 13 Pro') {
   const page = await (await browser.createBrowserContext()).newPage()
-  await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); sessionStorage.setItem('pm-notif-open-banner', '1'); localStorage.setItem('pm-install-dismissed', String(Date.now())) } catch {} })
+  await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-tour-auto', 'off'); sessionStorage.setItem('pm-notif-open-banner', '1'); localStorage.setItem('pm-install-dismissed', String(Date.now())) } catch {} })
   await page.emulate(KnownDevices[device]); await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }])
   page.on('pageerror', (e) => { console.log('  pageerror', e.message); problems.push('pageerror') })
   await page.setCookie({ name: cookie.split('=')[0], value: cookie.split('=').slice(1).join('='), url: BASE })

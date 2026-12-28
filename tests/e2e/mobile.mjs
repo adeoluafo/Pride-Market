@@ -6,7 +6,7 @@ const SHOTS = (process.argv[2] || '.')
 const problems = []
 const check = (ok, msg) => { console.log(`   ${ok ? 'PASS' : 'FAIL'} ${msg}`); if (!ok) problems.push(msg) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const skipSplash = async (p) => { await p.evaluateOnNewDocument(() => sessionStorage.setItem('lub-splash', '1')); return p }
+const skipSplash = async (p) => { await p.evaluateOnNewDocument(() => { sessionStorage.setItem('lub-splash', '1'); localStorage.setItem('pm-tour-auto', 'off') }); return p }
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
 const iphone = KnownDevices['iPhone 13 Pro']

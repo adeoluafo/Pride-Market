@@ -10,7 +10,7 @@ import { execSync, spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { ROOT } from './config.mjs'
 
-const LOCAL = ['journey', 'gate', 'reviews', 'links', 'photos', 'reset', 'mobile', 'notifications', 'push', 'profile-photos', 'bio']
+const LOCAL = ['journey', 'gate', 'reviews', 'links', 'photos', 'reset', 'mobile', 'notifications', 'push', 'profile-photos', 'bio', 'tour']
 const picked = process.argv.slice(2)
 const suites = picked.length ? picked : LOCAL
 const local = suites.some((s) => s !== 'live')

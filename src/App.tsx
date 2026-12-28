@@ -23,6 +23,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { NotificationsProvider } from './lib/notifications'
 import { NotificationsPage } from './features/NotificationsPage'
 import { ThemeProvider } from './lib/theme'
+import { TourProvider } from './lib/tour'
 import { Link, matchPath, RouterProvider, useRouter } from './lib/router'
 
 // Sitemap (plan §07): Home/Explore -> Listing detail, Business storefront.
@@ -112,9 +113,11 @@ export default function App() {
       <RouterProvider>
         <AuthProvider>
           <NotificationsProvider>
-            <Layout>
-              <Routes />
-            </Layout>
+            <TourProvider>
+              <Layout>
+                <Routes />
+              </Layout>
+            </TourProvider>
           </NotificationsProvider>
         </AuthProvider>
       </RouterProvider>
